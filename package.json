@@ -1,0 +1,27 @@
+{
+  "name": "company-platform",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "boundaries": "node scripts/check-boundaries.mjs",
+    "check": "pnpm format:check && pnpm typecheck && pnpm test && pnpm boundaries && pnpm check-log",
+    "log": "node scripts/new-log.mjs",
+    "check-log": "node scripts/check-log.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.23.1",
+    "prettier": "^3.8.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

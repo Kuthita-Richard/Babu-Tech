@@ -1,0 +1,26 @@
+{
+  "name": "@co/office-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "env:example": "node scripts/gen-env.ts"
+  },
+  "dependencies": {
+    "@co/access": "workspace:*",
+    "@co/audit": "workspace:*",
+    "@co/forms": "workspace:*",
+    "@co/gateway": "workspace:*",
+    "@co/kernel": "workspace:*",
+    "@co/policy": "workspace:*",
+    "@co/rentals": "workspace:*",
+    "@co/sql": "workspace:*",
+    "@co/staff": "workspace:*",
+    "@co/web": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "jose": "^6.3.1"
+  }
+}

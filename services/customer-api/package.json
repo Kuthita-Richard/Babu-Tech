@@ -1,0 +1,19 @@
+{
+  "name": "@co/customer-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "env:example": "node scripts/gen-env.ts"
+  },
+  "dependencies": {
+    "@co/chain": "workspace:*",
+    "@co/forms": "workspace:*",
+    "@co/front": "workspace:*",
+    "@co/kernel": "workspace:*",
+    "@co/sql": "workspace:*",
+    "@co/web": "workspace:*",
+    "pg": "^8.23.1"
+  }
+}

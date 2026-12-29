@@ -1,0 +1,49 @@
+{
+  "_why": "Which workspace packages may import which. A rule here is the architecture: the permission engine and the chain code stay pure (no database, no web), and money logic cannot reach for the audit store.",
+  "allow": {
+    "kernel": [],
+    "chain": [],
+    "policy": [],
+    "sql": [],
+    "audit": ["chain", "sql"],
+    "access": ["policy"],
+    "ledger": ["chain", "kernel", "sql"],
+    "front": ["chain", "sql"],
+    "forms": ["kernel"],
+    "web": [],
+    "rentals": ["sql"],
+    "gateway": [],
+    "staff": ["gateway"]
+  },
+  "pure": {
+    "packages": ["kernel", "chain", "policy", "forms"],
+    "forbiddenImports": [
+      "pg",
+      "fastify",
+      "next",
+      "react",
+      "node:fs",
+      "node:child_process",
+      "node:http",
+      "node:https",
+      "node:net",
+      "node:dns"
+    ]
+  },
+  "services": {
+    "customer-api": ["web", "front", "forms", "kernel", "chain", "sql"],
+    "worker": ["front", "kernel", "rentals", "sql"],
+    "office-api": [
+      "access",
+      "audit",
+      "forms",
+      "gateway",
+      "kernel",
+      "policy",
+      "rentals",
+      "sql",
+      "staff",
+      "web"
+    ]
+  }
+}

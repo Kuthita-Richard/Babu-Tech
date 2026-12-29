@@ -1,0 +1,15 @@
+{
+  "name": "@co/ledger",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@co/chain": "workspace:*",
+    "@co/kernel": "workspace:*",
+    "@co/sql": "workspace:*",
+    "pg": "^8.23.1"
+  }
+}

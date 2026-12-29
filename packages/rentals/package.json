@@ -1,0 +1,16 @@
+{
+  "name": "@co/rentals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@co/sql": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@co/chain": "workspace:*"
+  }
+}

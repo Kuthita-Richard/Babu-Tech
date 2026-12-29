@@ -1,0 +1,17 @@
+{
+  "name": "@co/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "env:example": "node scripts/gen-env.ts"
+  },
+  "dependencies": {
+    "@co/front": "workspace:*",
+    "@co/kernel": "workspace:*",
+    "@co/rentals": "workspace:*",
+    "@co/sql": "workspace:*",
+    "pg": "^8.23.1"
+  }
+}
