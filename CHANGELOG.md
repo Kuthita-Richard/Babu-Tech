@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.14
+
+- Office web app: sign-in and rentals (`apps/office`, log entry 0023).
+
 ## v1.0.13
 
 - **Office API tested** (32 database tests) and nine faults fixed: see `docs/log/0022`.

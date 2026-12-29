@@ -16,5 +16,12 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["packages/*/src", "packages/*/test", "services/*/src", "services/*/test", "vitest*.ts"]
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "services/*/src",
+    "services/*/test",
+    "apps/*/test",
+    "vitest*.ts"
+  ]
 }

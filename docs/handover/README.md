@@ -35,7 +35,7 @@ Signed by the owners: only D-14 (Next.js with a Fastify API) and D-18 (PWA first
 
 ## Standing rules from the owner (apply to every reply)
 
-1. **Every release is a zip named `v1.0.N`** (next is v1.0.14) **attached with the file-sharing tool** (present_files), with a PowerShell push block. Verify a zip by unzipping it in a clean folder and running the checks there before attaching. An unattached zip is not delivered (log entry 0013).
+1. **Every release is a zip named `v1.0.N`** (next is v1.0.15) **attached with the file-sharing tool** (present_files), with a PowerShell push block. Verify a zip by unzipping it in a clean folder and running the checks there before attaching. An unattached zip is not delivered (log entry 0013).
 2. Prefer **Word or PDF** for documents. **No calendar dates in documents**: write periods, phases, releases.
 3. **Research first** (web search for anything current: versions, advisories, provider APIs), then think, then implement.
 4. **Be honest.** Test claims. When something passes first time, try to break it (the weakening pass below). Say plainly what is not done or not verified. **Never invent numbers**; measure them with a command.

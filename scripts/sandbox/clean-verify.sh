@@ -9,4 +9,4 @@ pnpm install --frozen-lockfile 2>&1 | tail -1
 cp "$ENV_FILE" .env
 pnpm check > /tmp/verify-check.log 2>&1; echo "check exit=$?"
 sed 's/\x1b\[[0-9;]*m//g' /tmp/verify-check.log | grep -E "Tests +[0-9]+ passed|boundaries ok|log ok"
-for i in 1 2; do pnpm test:db 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Tests +[0-9]+|Failed"; done
+for i in 1 2; do pnpm test:db 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E "Tests +[0-9]+|FAIL |Error:"; done
