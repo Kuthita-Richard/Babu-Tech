@@ -83,6 +83,7 @@ describe('the customer portal against the real API', () => {
     expect((await post({ what: 'code', email: 'ann@example.test' }, 'http://evil.test')).status).toBe(403);
     await post({ what: 'code', email: 'ann@example.test' });
     await until(() => /code is \d{6}/.test(output));
+    expect(await html('/')).toContain('Demo: no email is sent');
     await post({ what: 'verify', code: /code is (\d{6})/.exec(output)![1]! });
     expect(await html('/new/rental')).toContain('4,500.00');
     await db.owner.query(

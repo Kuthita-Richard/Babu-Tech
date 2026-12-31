@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.18
+
+- The demo says where the sign-in code is; no needless scrollbar (log entry 0027).
+
 ## v1.0.17
 
 - Portal refuses booked cars, keeps typed answers, names the field at fault; app manifest (log entry 0026).

@@ -32,3 +32,4 @@ Create the next entry with `pnpm log "short name"`; `pnpm check` verifies number
 | 0024 | [Office screens](0024-office-screens.md)                                                 | v1.0.15 | Bookings, cars, demo                                                                  |
 | 0025 | [Customer portal](0025-customer-portal.md)                                               | v1.0.16 | Sign-in, requests, car list                                                           |
 | 0026 | [Booked cars and form errors](0026-booked-cars-and-form-errors.md)                       | v1.0.17 | Holds, kept answers, manifest                                                         |
+| 0027 | [First run on Windows](0027-first-run-on-windows.md)                                     | v1.0.18 | Demo note, scrollbar                                                                  |

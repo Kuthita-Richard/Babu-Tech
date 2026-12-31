@@ -22,6 +22,9 @@ export default async function Home({
               : 'That did not work. Check it and try again.'}
           </p>
         )}
+        {waiting && process.env.INSECURE_DEMO === 'true' && (
+          <p role="status">Demo: no email is sent. Your code is in the PowerShell or terminal window.</p>
+        )}
         <form method="post" action="/do" className="stack">
           {waiting ? (
             <label>
@@ -44,7 +47,7 @@ export default async function Home({
           </button>
         </form>
         {waiting && (
-          <form method="post" action="/do">
+          <form method="post" action="/do" className="stack">
             <button name="what" value="restart">
               Use another email
             </button>

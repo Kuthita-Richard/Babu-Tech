@@ -37,6 +37,7 @@
 }
 body {
   margin: 0;
+  display: flow-root; /* keeps a child's top margin from adding height and a needless scrollbar */
   min-height: 100vh;
   color: var(--ink);
   background:
