@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.19
+
+- Public home page and redesigned portal (log entry 0028).
+
 ## v1.0.18
 
 - The demo says where the sign-in code is; no needless scrollbar (log entry 0027).

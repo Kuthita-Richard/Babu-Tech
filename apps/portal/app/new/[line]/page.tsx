@@ -32,6 +32,7 @@ export default async function NewRequest({
     searchParams,
     headers(),
   ]);
+  if (line === 'loan' && process.env.LOANS_LICENSED !== 'true') notFound();
   const me = await call('/v1/me', from);
   if (me.status === 401) redirect('/');
   const res = await call(`/v1/forms/${encodeURIComponent(line)}`, from);
@@ -91,7 +92,7 @@ export default async function NewRequest({
   };
 
   return (
-    <main className="page">
+    <main className="wrap narrow">
       <a href="/">Back to my account</a>
       <h1>{form.title}</h1>
       {error && (
