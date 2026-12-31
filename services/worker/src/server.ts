@@ -2,6 +2,7 @@ import { ConfigError } from '@co/kernel';
 import { createPool } from '@co/sql';
 import { readConfig } from './config.ts';
 import { runImporter } from './importer.ts';
+import { syncCatalogue } from './catalogue.ts';
 import { runProjector } from './projector.ts';
 
 let config: ReturnType<typeof readConfig>;
@@ -37,6 +38,7 @@ while (!stopping) {
   try {
     const imported = await runImporter({ front, main, log });
     const projected = await runProjector({ front, main, log });
+    await syncCatalogue({ front, main });
     if (
       imported.imported +
         imported.rejected +

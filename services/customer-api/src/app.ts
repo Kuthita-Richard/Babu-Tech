@@ -329,6 +329,17 @@ export async function buildCustomerApi(deps: CustomerApiDeps): Promise<App> {
   stepRoute('commit', ['submitted'], (client, id) => commit(client, id), true);
   stepRoute('withdraw', ['draft', 'submitted'], (client, id) => advance(client, id, 'withdrawn'), false);
 
+  signedIn.route({ method: 'GET', url: '/v1/cars', limit: { max: 120, windowMs: 60_000 } }, async (c) => ({
+    items: (
+      await as(c, (client) =>
+        client.query(
+          `SELECT vehicle_id AS id, make, model, year, daily_rate_minor::text AS "dailyRateMinor", currency
+           FROM fleet_catalogue ORDER BY make, model, vehicle_id`,
+        ),
+      )
+    ).rows,
+  }));
+
   // ---- holds -------------------------------------------------------------------------------------------------------------
   const HOLD_FORM: Form = {
     id: 'hold',

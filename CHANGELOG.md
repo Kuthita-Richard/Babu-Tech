@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.16
+
+- Customer portal, public car catalogue (front migration 0004), and a portal demo (log entry 0025).
+
 ## v1.0.15
 
 - Office screens for bookings and cars, and a local demo (log entry 0024).
