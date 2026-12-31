@@ -65,7 +65,7 @@ function run(extra: Record<string, string>) {
   return {
     child,
     output: () => out,
-    exited: new Promise<number | null>((r) => child.on('exit', (code) => r(code))),
+    exited: new Promise<number | null>((r) => child.on('close', (code) => r(code))),
   };
 }
 async function up(base: string) {
@@ -99,7 +99,10 @@ describe('the real office server process', () => {
     expect(proc.output()).not.toContain(jwt);
     proc.child.kill('SIGTERM');
     proc.child.kill('SIGINT');
-    expect(await proc.exited, proc.output()).toBe(0);
+    const code = await proc.exited;
+    // A second signal that lands while Node is already leaving may end it by signal. Cleanup must have finished first.
+    expect(proc.output()).toContain('stopped cleanly');
+    expect([0, null], proc.output()).toContain(code);
   });
   it('refuses to start in production with keys or pages served over plain HTTP, or with settings missing', async () => {
     for (const [extra, expected] of [

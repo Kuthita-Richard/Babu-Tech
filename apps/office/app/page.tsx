@@ -1,62 +1,119 @@
 import { headers } from 'next/headers';
 import { MOVES, call } from '../lib/api.ts';
+import { Shell, when } from '../lib/ui.tsx';
 
 interface Rental {
   id: string;
   status: string;
-  [key: string]: unknown;
+  from: string;
+  to: string;
+  dailyRate: string;
+  currency: string;
+  deposit: string | null;
+  pickup: string;
+  driverName: string;
+  vehicle: { registration: string; make: string; model: string };
+  customer: { name: string; phone: string | null; email: string | null };
 }
-const PROBLEMS: Record<string, string> = {
-  '400': 'Check what you typed.',
-  '401': 'You could not be signed in.',
-  '403': 'You are not allowed to do that.',
-  '409': 'That is no longer possible. The car or the booking has changed.',
+const STATES = ['requested', 'confirmed', 'active', 'returned', 'cancelled', 'rejected'];
+const MARK: Record<string, string> = {
+  requested: '?',
+  confirmed: '✓',
+  active: '▶',
+  returned: '↩',
+  cancelled: '✕',
+  rejected: '✕',
+};
+const LABEL: Record<string, string> = {
+  confirm: 'Confirm booking',
+  reject: 'Reject',
+  cancel: 'Cancel booking',
+  start: 'Hand over car',
+  return: 'Take car back',
 };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
-  const res = await call('/v1/rentals', await headers());
+export default async function Bookings({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; status?: string }>;
+}) {
+  const q = await searchParams;
+  const status = STATES.includes(q.status ?? '') ? q.status : undefined;
+  const res = await call(`/v1/rentals${status ? `?status=${status}` : ''}`, await headers());
   const items: Rental[] = res.ok ? (await res.json()).items : [];
   return (
-    <main>
-      <h1>Car hire</h1>
-      {error && <p role="alert">{PROBLEMS[error] ?? 'Something went wrong. Try again.'}</p>}
-      {res.status === 401 && (
-        <form method="post" action="/do">
-          <button name="what" value="signin">
-            Sign in
-          </button>
-        </form>
-      )}
-      {res.status === 403 && <p>Your role does not include car hire.</p>}
-      {res.status >= 500 && <p>The service is unavailable. Try again shortly.</p>}
-      {res.ok && items.length === 0 && <p>No rentals yet.</p>}
-      {items.map((r) => (
-        <article key={r.id}>
-          <h2>{r.status}</h2>
-          <dl>
-            {Object.entries(r)
-              .filter(([k, v]) => !['id', 'status'].includes(k) && v !== null && typeof v !== 'object')
-              .map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{String(v)}</dd>
-                </div>
-              ))}
-          </dl>
-          <form method="post" action="/do">
-            <input type="hidden" name="id" value={r.id} />
-            {r.status === 'requested' && (
-              <input name="deposit" inputMode="decimal" placeholder="Deposit (KES)" />
-            )}
-            {(MOVES[r.status] ?? []).map((move) => (
-              <button key={move} name="what" value={move}>
-                {move}
-              </button>
+    <Shell title="Bookings" at="/" error={q.error}>
+      {(may) => (
+        <>
+          <p className="tabs">
+            {[undefined, ...STATES].map((s) => (
+              <a
+                key={s ?? 'all'}
+                href={s ? `/?status=${s}` : '/'}
+                aria-current={s === status ? 'page' : undefined}
+              >
+                {s ?? 'all'}
+              </a>
             ))}
-          </form>
-        </article>
-      ))}
-    </main>
+          </p>
+          {!res.ok && <p role="alert">Bookings could not be loaded. Reload the page.</p>}
+          {res.ok && items.length === 0 && <p className="empty">No bookings here yet.</p>}
+          {items.map((r) => (
+            <article key={r.id}>
+              <header>
+                <span className="plate">{r.vehicle.registration}</span>
+                <h2>{r.customer.name}</h2>
+                <span className={`state ${r.status}`}>
+                  <span aria-hidden="true">{MARK[r.status]}</span> {r.status}
+                </span>
+              </header>
+              <dl>
+                <dt>Car</dt>
+                <dd>
+                  {r.vehicle.make} {r.vehicle.model}
+                </dd>
+                <dt>Out</dt>
+                <dd>
+                  {when(r.from)}, {r.pickup.replaceAll('_', ' ')}
+                </dd>
+                <dt>Back</dt>
+                <dd>{when(r.to)}</dd>
+                <dt>Driver</dt>
+                <dd>{r.driverName}</dd>
+                <dt>Contact</dt>
+                <dd>{r.customer.phone ?? r.customer.email ?? 'None given'}</dd>
+                <dt>Daily rate</dt>
+                <dd className="money">
+                  {r.currency} {r.dailyRate}
+                </dd>
+                {r.deposit !== null && (
+                  <>
+                    <dt>Deposit</dt>
+                    <dd className="money">
+                      {r.currency} {r.deposit}
+                    </dd>
+                  </>
+                )}
+              </dl>
+              {may('car_hire.update_team') && MOVES[r.status] && (
+                <form method="post" action="/do">
+                  <input type="hidden" name="id" value={r.id} />
+                  {r.status === 'requested' && (
+                    <label>
+                      Deposit ({r.currency}) <input name="deposit" inputMode="decimal" />
+                    </label>
+                  )}
+                  {MOVES[r.status]!.map((move, i) => (
+                    <button key={move} name="what" value={move} className={i === 0 ? 'primary' : undefined}>
+                      {LABEL[move]}
+                    </button>
+                  ))}
+                </form>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </Shell>
   );
 }

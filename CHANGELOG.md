@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.15
+
+- Office screens for bookings and cars, and a local demo (log entry 0024).
+
 ## v1.0.14
 
 - Office web app: sign-in and rentals (`apps/office`, log entry 0023).

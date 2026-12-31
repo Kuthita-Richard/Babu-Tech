@@ -48,6 +48,7 @@ const stop = async () => {
   stopping = true;
   await app.close();
   await pool.end();
+  console.log('stopped cleanly');
 };
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);

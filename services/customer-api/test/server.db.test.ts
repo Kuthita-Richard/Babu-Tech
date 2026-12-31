@@ -38,7 +38,7 @@ function run(env: Record<string, string>) {
   return {
     child,
     output: () => out,
-    exited: new Promise<number | null>((r) => child.on('exit', (code) => r(code))),
+    exited: new Promise<number | null>((r) => child.on('close', (code) => r(code))),
   };
 }
 
@@ -80,7 +80,10 @@ describe('the real server process', () => {
     expect(p.output()).not.toContain(token); // the console shows the code (development only) but never the session token
     p.child.kill('SIGTERM');
     p.child.kill('SIGINT'); // told twice, it still stops once and cleanly
-    expect(await p.exited, p.output()).toBe(0);
+    const exitCode = await p.exited;
+    // A second signal that lands while Node is already leaving may end it by signal. Cleanup must have finished first.
+    expect(p.output()).toContain('stopped cleanly');
+    expect([0, null], p.output()).toContain(exitCode);
   });
 
   it('refuses to start with no message provider, in production, or with development settings in production', async () => {

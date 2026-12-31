@@ -93,6 +93,9 @@ describe('the office pages against the real API', () => {
       stdio: 'ignore',
       env: { PATH: env.PATH, NODE_ENV: 'production' },
     });
+    await db.owner.query(`
+      WITH role AS (INSERT INTO roles (key, name) VALUES ('fleet', 'Fleet') RETURNING id)
+      INSERT INTO role_levels (role_id, module, level) SELECT id, 'car_hire', 'manager' FROM role`);
     const [apiPort, webPort] = [port(), port() + 900];
     await up(`http://127.0.0.1:${(run({ PORT: String(apiPort) }), apiPort)}`);
     const web = spawn(process.execPath, [next, 'start', '-p', String(webPort)], {
@@ -132,6 +135,36 @@ describe('the office pages against the real API', () => {
     const cookie = opened.headers.get('set-cookie')!.split(';')[0]!;
     const page = await fetch(base, { headers: { cookie, 'cf-access-jwt-assertion': jwt } });
     expect(await page.text()).toContain('Your role does not include car hire');
+    await db.owner.query(`
+      WITH boss AS (INSERT INTO staff (email, display_name) VALUES ('boss@example.test', 'B') RETURNING id)
+      INSERT INTO staff_roles (staff_id, role_id, granted_by)
+      SELECT s.id, r.id, boss.id FROM staff s, roles r, boss WHERE s.email = 'real@example.test' AND r.key = 'fleet'`);
+    const html = async (path: string) =>
+      (await fetch(base + path, { headers: { cookie, 'cf-access-jwt-assertion': jwt } })).text();
+    const car = {
+      what: 'addcar',
+      back: '/cars',
+      registration: 'KDA 123A',
+      make: 'Toyota',
+      model: 'Axio',
+      year: '2019',
+      branchId: 'kisumu',
+      dailyRate: '4500',
+    };
+    expect((await post('http://office.test', car, cookie)).headers.get('location')).toBe('/cars');
+    expect((await post('http://office.test', car, cookie)).headers.get('location')).toBe('/cars?error=409');
+    const cars = await html('/cars');
+    for (const text of ['KDA 123A', '4,500.00', 'Save car', 'Add a car']) expect(cars).toContain(text);
+    const id = (await db.owner.query('SELECT id FROM vehicles')).rows[0].id as string;
+    await post(
+      'http://office.test',
+      { what: 'setcar', back: '/cars', id, status: 'maintenance', dailyRate: '' },
+      cookie,
+    );
+    expect((await db.owner.query('SELECT status FROM vehicles')).rows[0].status).toBe('maintenance');
+    expect(await html('/')).toContain('No bookings here yet');
     expect((await post('http://office.test', { what: '../staff', id: 'x' }, cookie)).status).toBe(404);
+    await post('http://office.test', { what: 'signout' }, cookie);
+    expect(await html('/')).toContain('Sign in');
   }, 120_000);
 });

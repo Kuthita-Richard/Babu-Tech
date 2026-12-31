@@ -29,3 +29,4 @@ Create the next entry with `pnpm log "short name"`; `pnpm check` verifies number
 | 0021 | [The office API (untested)](0021-office-api.md)                                          | v1.0.12 | Staff routes for car hire; written and compiling, tests still to do                   |
 | 0022 | [Office API verified](0022-office-api-verified.md)                                       | v1.0.13 | Tests for the office API, fleet rules in the database, nine faults fixed              |
 | 0023 | [Office web app, first screen](0023-office-web-first-screen.md)                          | v1.0.14 | Sign-in and rentals                                                                   |
+| 0024 | [Office screens](0024-office-screens.md)                                                 | v1.0.15 | Bookings, cars, demo                                                                  |
