@@ -25,9 +25,13 @@ export default async function NewRequest({
   searchParams,
 }: {
   params: Promise<{ line: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; fields?: string; draft?: string }>;
 }) {
-  const [{ line }, { error }, from] = await Promise.all([params, searchParams, headers()]);
+  const [{ line }, { error, fields = '', draft = '' }, from] = await Promise.all([
+    params,
+    searchParams,
+    headers(),
+  ]);
   const me = await call('/v1/me', from);
   if (me.status === 401) redirect('/');
   const res = await call(`/v1/forms/${encodeURIComponent(line)}`, from);
@@ -37,8 +41,21 @@ export default async function NewRequest({
     ? (await (await call('/v1/cars', from)).json()).items
     : [];
 
+  const id = /^[0-9a-f-]{36}$/.test(draft) ? draft : '';
+  const saved = id ? await call(`/v1/submissions/${id}`, from) : null;
+  const typed: Record<string, unknown> = saved?.ok ? (await saved.json()).payload : {};
+  const wrong = form.fields.filter((f) => fields.split(',').includes(f.name)).map((f) => f.label);
+  /** Stored times are UTC; the input wants office time (East Africa, UTC+3). */
+  const shown = (f: Field) => {
+    const v = typed[f.name];
+    if (v === undefined) return '';
+    return f.kind === 'datetime'
+      ? new Date(Date.parse(String(v)) + 3 * 3_600_000).toISOString().slice(0, 16)
+      : String(v);
+  };
+
   const input = (f: Field) => {
-    const shared = { name: f.name, required: f.required };
+    const shared = { name: f.name, required: f.required, defaultValue: shown(f) };
     if (f.name === 'vehicleId')
       return (
         <select {...shared}>
@@ -61,7 +78,8 @@ export default async function NewRequest({
           ))}
         </select>
       );
-    if (f.kind === 'boolean') return <input {...shared} type="checkbox" />;
+    if (f.kind === 'boolean')
+      return <input name={f.name} type="checkbox" defaultChecked={typed[f.name] === true} />;
     if (f.name === 'notes' || f.name === 'description') return <textarea {...shared} rows={4} />;
     return (
       <input
@@ -76,10 +94,19 @@ export default async function NewRequest({
     <main className="page">
       <a href="/">Back to my account</a>
       <h1>{form.title}</h1>
-      {error && <p role="alert">We could not send that. Check each answer and that the car is still free.</p>}
+      {error && (
+        <p role="alert">
+          {error === 'taken'
+            ? 'That car is already taken for those dates. Choose other dates or another car.'
+            : wrong.length
+              ? `Check: ${wrong.join(', ')}.`
+              : 'We could not send that. Try again.'}
+        </p>
+      )}
       <article>
         <form method="post" action="/do" className="stack">
           <input type="hidden" name="line" value={line} />
+          {saved?.ok && <input type="hidden" name="draft" value={id} />}
           {form.fields.map((f) => (
             <label key={f.name}>
               {f.label}

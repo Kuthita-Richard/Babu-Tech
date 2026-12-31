@@ -54,13 +54,31 @@ export async function POST(request: Request) {
     else if (f.kind === 'boolean') payload[f.name] = value === 'on';
     else payload[f.name] = value;
   }
+  // The draft is saved first, so a refusal never loses what was typed.
   const back = `/new/${encodeURIComponent(line)}`;
-  const draft = await send('/v1/submissions', { line, payload });
-  if (!draft.ok) return go(`${back}?error=${draft.status}`);
-  const { id } = await draft.json();
+  let id = field('draft');
+  if (id && !/^[0-9a-f-]{36}$/.test(id)) return go('/?error=400');
+  const saved = id
+    ? await call(`/v1/submissions/${id}`, request.headers, 'PUT', { payload })
+    : await send('/v1/submissions', { line, payload });
+  if (!saved.ok) return go(`${back}?${await why(saved)}${id ? `&draft=${id}` : ''}`);
+  id ||= (await saved.json()).id;
+  const again = `${back}?draft=${id}&`;
+  if (payload.vehicleId && payload.from && payload.to) {
+    const { vehicleId, from, to } = payload;
+    const held = await send('/v1/holds', { vehicleId, from, to });
+    if (!held.ok) return go(again + (held.status === 409 ? 'error=taken' : await why(held)));
+  }
   for (const step of ['submit', 'commit']) {
     const res = await send(`/v1/submissions/${id}/${step}`);
-    if (!res.ok) return go(`${back}?error=${res.status}`);
+    if (!res.ok) return go(again + (await why(res)));
   }
   return go('/?sent=1');
+}
+
+/** The status and the names of the fields at fault. Never the values, which would end up in addresses and logs. */
+async function why(res: Response): Promise<string> {
+  const fields: { path: string }[] = (await res.json().catch(() => ({})))?.error?.fields ?? [];
+  const names = fields.map((f) => f.path.replace(/^payload\./, '')).join(',');
+  return `error=${res.status}${names ? `&fields=${encodeURIComponent(names)}` : ''}`;
 }

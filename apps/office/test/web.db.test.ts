@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeTestDatabase } from '@co/sql/testing';
+import { plan } from '../lib/plan.ts';
 
 const root = join(import.meta.dirname, '..', '..', '..', 'db');
 const serverFile = join(root, '..', 'services', 'office-api', 'src', 'server.ts');
@@ -85,6 +86,17 @@ const port = () => 5100 + Math.floor(Math.random() * 800);
 
 const app = join(import.meta.dirname, '..');
 const next = join(app, 'node_modules', 'next', 'dist', 'bin', 'next');
+
+describe('what a form may ask for', () => {
+  it('is only the listed calls, for a well-formed id', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const ask = (what: string, value: string) => plan(what, (name) => (name === 'id' ? value : ''));
+    expect(ask('confirm', id)?.path).toBe(`/v1/rentals/${id}/confirm`);
+    expect(ask('deactivate', id)).toBeNull();
+    for (const bad of ['', 'x', `${id}/../../staff`])
+      for (const what of ['confirm', 'setcar']) expect(ask(what, bad)).toBeNull();
+  });
+});
 
 describe('the office pages against the real API', () => {
   it('signs in through a form, shows rentals, and keeps the origin rule', async () => {

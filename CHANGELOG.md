@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.17
+
+- Portal refuses booked cars, keeps typed answers, names the field at fault; app manifest (log entry 0026).
+
 ## v1.0.16
 
 - Customer portal, public car catalogue (front migration 0004), and a portal demo (log entry 0025).

@@ -85,7 +85,11 @@ describe('the customer portal against the real API', () => {
     await until(() => /code is \d{6}/.test(output));
     await post({ what: 'verify', code: /code is (\d{6})/.exec(output)![1]! });
     expect(await html('/new/rental')).toContain('4,500.00');
-    const sent = await post({
+    await db.owner.query(
+      `INSERT INTO vehicle_blocks (vehicle_id, during, reason, source_ref) VALUES ($1, tstzrange('2031-03-01', '2031-03-09'), 'rented', gen_random_uuid())`,
+      [car],
+    );
+    const hire = {
       what: 'request',
       line: 'rental',
       vehicleId: car,
@@ -94,11 +98,27 @@ describe('the customer portal against the real API', () => {
       pickup: 'kisumu_office',
       driverName: 'Ann Otieno',
       driverLicence: 'DL12345',
-    });
+    };
+    const taken = await post({ ...hire, from: '2031-03-02T09:00', to: '2031-03-03T09:00' });
+    const retry = taken.headers.get('location')!;
+    expect(retry).toMatch(/draft=[0-9a-f-]{36}&error=taken$/);
+    expect(await html(retry)).toContain('already taken');
+    expect(await html(retry)).toContain('value="Ann Otieno"');
+    const draft = /draft=([0-9a-f-]{36})/.exec(retry)![1]!;
+    const wrong = await post({ ...hire, draft, to: '2031-02-01T09:00' });
+    expect(wrong.headers.get('location')).toContain('fields=to');
+    expect(await html(wrong.headers.get('location')!)).toContain('Check: Return');
+    const sent = await post({ ...hire, draft });
     expect(sent.headers.get('location')).toBe('/?sent=1');
     const saved = (await db.owner.query('SELECT state, payload_canonical FROM submissions')).rows[0];
     expect(saved.state).toBe('committed');
     expect(JSON.parse(saved.payload_canonical).from).toBe('2031-02-03T06:00:00.000Z');
+    // Asking again is not blocked by one's own 15-minute hold.
+    expect((await post(hire)).headers.get('location')).toBe('/?sent=1');
+    const issued = await post({ what: 'code', email: 'cookie@example.test' });
+    expect(issued.headers.getSetCookie()[0]).toMatch(/HttpOnly; SameSite=Strict/);
+    expect((await post({ what: 'nonsense' })).status).toBe(404);
+    await post({ what: 'restart' });
     await post({ what: 'signout' });
     expect(await html('/')).toContain('Send me a code');
   }, 120_000);
